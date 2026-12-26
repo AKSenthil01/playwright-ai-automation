@@ -1,248 +1,619 @@
-# Playwright AI Automation
+# Playwright AI Automation Framework
 
-A UI and API test automation framework built using **Playwright and TypeScript**, demonstrating modern automation practices, reusable architecture, API testing, CI/CD integration, and AI-assisted test failure analysis.
+An end-to-end test automation framework built using **Playwright and TypeScript** for UI testing, API testing, and AI-assisted failure analysis.
 
-## Project Overview
+The framework automates the [Automation Exercise](https://automationexercise.com/) web application and REST APIs, with a focus on maintainability, reusability, debugging, and continuous integration.
 
-This project automates web application workflows and API scenarios using Playwright Test.
+---
 
-It demonstrates how UI automation, API automation, reusable test components, CI/CD pipelines, Docker, and AI-assisted failure analysis can be combined in a single automation framework.
-
-**Application under test:** [Automation Exercise](https://automationexercise.com/)
-
-## Tech Stack
+## 1. Technology Stack
 
 | Technology | Purpose |
 |---|---|
-| Playwright Test | UI and API automation |
-| TypeScript | Programming language |
-| Node.js | Runtime environment |
-| Page Object Model (POM) | Maintainable UI test architecture |
-| APIRequestContext | API testing |
-| Ollama – Qwen 2.5:3B | AI-assisted failure analysis |
-| Docker | Containerization |
-| Docker Compose | Container orchestration |
-| GitHub Actions | CI/CD automation |
+| Playwright | UI and API test automation |
+| TypeScript | Test scripting |
+| Node.js | Execution environment |
+| Page Object Model | Reusable UI components |
+| Playwright APIRequestContext | REST API testing |
+| Custom Fixtures | Test setup and teardown |
+| Ollama | Local AI model execution |
+| Qwen 2.5 (3B) | AI-assisted failure analysis |
+| GitHub Actions | Continuous integration |
+| Git | Version control |
 | HTML Reporter | Test execution reports |
 
-## Key Features
+---
 
-### 1. UI Automation
+## 2. Framework Architecture
 
-- Automated web application workflows using Playwright.
-- Implemented Page Object Model (POM).
-- Created reusable page classes and locators.
-- Used Playwright locators and web-first assertions.
-- Covered home page, product listing, product search, product details, and add-to-cart workflows.
-- Configured screenshots, videos, and traces for failed tests.
+The framework separates test scripts, page objects, API utilities, fixtures, test data, and AI utilities to improve code readability and maintainability.
 
-### 2. API Automation
+### Key design principles
 
-- Implemented API testing using Playwright `APIRequestContext`.
-- Created a reusable API module in `api/ProductApi.ts`.
-- Covered GET, POST, PUT, and DELETE operations.
-- Automated product and brand API validation.
-- Included positive and negative API scenarios.
-- Validated response status codes and response data.
-- Implemented account CRUD testing with test data cleanup.
+- Page Object Model (POM)
+- Reusable methods and locators
+- Separation of test logic from page interactions
+- Custom fixtures for setup and teardown
+- Positive and negative test scenarios
+- Automatic waiting and web-first assertions
+- AI-assisted failure investigation
+- CI/CD integration
+- Test execution reports and failure artifacts
 
-### 3. Custom Fixtures
+---
 
-- Implemented reusable custom fixtures using `test.extend()`.
-- Organized test setup and teardown operations.
-- Integrated failure-analysis functionality into the test framework through `tests/fixtures/baseTest.ts`.
-
-### 4. AI-Powered Failure Analysis
-
-- Integrated Ollama with the Qwen 2.5:3B model.
-- Implemented AI analysis logic in `utils/AIAnalyzer.ts`.
-- Sends failed test information for AI-assisted analysis.
-- Generates probable root cause, investigation suggestions, and possible fixes.
-- Attaches the AI analysis to the Playwright test report.
-- Runs analysis after the final failed test attempt.
-- AI analysis does not change the original test result.
-
-### 5. Docker Integration
-
-- Included a `Dockerfile` for container image configuration.
-- Used `docker-compose.yml` to define the container-based execution environment.
-- Included `.dockerignore` to exclude unnecessary files from the Docker build context.
-
-### 6. CI/CD Integration
-
-- Integrated the framework with GitHub Actions.
-- Configured automated test execution on pushes and pull requests to the main branch.
-- Installs Node.js dependencies and Playwright browsers in the CI runner.
-- Excludes local Ollama-dependent AI demonstration tests from the regular CI test command.
-- Publishes Playwright HTML reports and test-result artifacts.
-
-## Project Structure
+## 3. Project Structure
 
 ```text
 playwright-ai-automation/
 │
 ├── .github/
-│   └── workflows/
+│   └── workflows/               # GitHub Actions CI workflow
 │
-├── api/
-│   └── ProductApi.ts
+├── api/                        # API-related utilities
 │
 ├── pages/
-│   ├── CartPage.ts
 │   ├── HomePage.ts
+│   ├── ProductsPage.ts
 │   ├── ProductDetailsPage.ts
-│   └── ProductsPage.ts
+│   └── CartPage.ts
 │
 ├── tests/
+│   ├── ui/
+│   │   ├── home.spec.ts
+│   │   ├── products.spec.ts
+│   │   ├── product-search.spec.ts
+│   │   ├── product-details.spec.ts
+│   │   └── add-to-cart.spec.ts
+│   │
 │   ├── api/
+│   │   ├── brands-api.spec.ts
+│   │   ├── products-api.spec.ts
+│   │   ├── search-product-api.spec.ts
+│   │   ├── search-product-negative.spec.ts
+│   │   ├── account-crud.spec.ts
+│   │   ├── ai-analyzer.spec.ts
+│   │   └── ai-failure-demo.spec.ts
+│   │
 │   ├── fixtures/
 │   │   └── baseTest.ts
-│   ├── learning-examples/
-│   │   └── retry-ai-demo.spec.ts
-│   └── ui/
+│   │
+│   └── learning-examples/
+│       └── retry-ai-demo.spec.ts
 │
 ├── utils/
 │   └── AIAnalyzer.ts
 │
 ├── test-data/
-├── test-results/
-├── playwright-report/
-│
-├── .dockerignore
-├── .gitignore
-├── Dockerfile
-├── docker-compose.yml
+├── playwright.config.ts
 ├── package.json
 ├── package-lock.json
-├── playwright.config.ts
-└── tsconfig.json
+└── README.md
 ```
 
-## Prerequisites
+---
 
-- Node.js 24
+## 4. UI Test Automation
+
+UI automation is implemented using Playwright with TypeScript and the Page Object Model.
+
+### Automated scenarios
+
+| Test scenario | Validation |
+|---|---|
+| Home page | Page availability and navigation |
+| Products page | Product listing |
+| Product search | Search functionality and results |
+| Product details | Product information validation |
+| Add to cart | Product addition and cart validation |
+
+### Playwright features implemented
+
+- `page.goto()`
+- `getByRole()`
+- CSS locators
+- Locator filtering
+- Auto-waiting
+- Web-first assertions
+- `toBeVisible()`
+- `toHaveText()`
+- `toHaveCount()`
+- Test retries
+- Screenshots
+- Trace recording
+- Video recording
+- Page Object Model
+
+### Example test
+
+```typescript
+import { test, expect } from '@playwright/test';
+
+test('Verify home page title', async ({ page }) => {
+  await page.goto('/');
+
+  await expect(page).toHaveTitle(/Automation Exercise/);
+});
+```
+
+This is an illustrative example of the framework's test style.
+
+### Page Object Model
+
+The Page Object Model separates page locators and reusable methods from test specifications.
+
+**Benefits:**
+
+- Reduces code duplication
+- Improves maintainability
+- Simplifies locator updates
+- Improves readability
+- Encourages reusable test components
+
+---
+
+## 5. API Test Automation
+
+API automation is implemented using Playwright's built-in `APIRequestContext`, eliminating the need for a separate API testing library.
+
+### API scenarios
+
+| API | Test coverage |
+|---|---|
+| Products API | Retrieve products |
+| Brands API | Retrieve brands |
+| Search Product API | Positive search validation |
+| Search Product API | Negative search validation |
+| User Account API | Complete CRUD lifecycle |
+
+### CRUD operations
+
+| Operation | HTTP Method |
+|---|---|
+| Create account | POST |
+| Retrieve account | GET |
+| Update account | PUT |
+| Delete account | DELETE |
+
+### API validation
+
+- HTTP status code validation
+- Application-level response code validation
+- JSON response validation
+- Response content validation
+- Positive and negative scenarios
+- Dynamic test data generation
+- Test data cleanup using `finally`
+- Account lifecycle validation
+
+The negative search scenario also demonstrates that an API can return HTTP status `200` while the application response contains an error code.
+
+---
+
+## 6. Custom Fixtures
+
+The framework uses Playwright's `test.extend()` to create custom fixtures.
+
+### Purpose
+
+- Centralize common setup and teardown
+- Reduce repetitive code
+- Reuse common test functionality
+- Support AI failure analysis
+- Keep individual tests focused on validation
+
+### Fixture lifecycle
+
+```text
+Fixture Setup
+     ↓
+await use()
+     ↓
+Test Execution
+     ↓
+Fixture Teardown
+```
+
+The custom fixture helps integrate failure analysis into the test lifecycle without changing the original test result.
+
+---
+
+## 7. AI-Assisted Failure Analysis
+
+The framework integrates a locally hosted Large Language Model using **Ollama and Qwen 2.5:3B** to analyze failed test executions.
+
+### AI integration architecture
+
+```text
+Playwright Test Execution
+           │
+           ▼
+       Test Failure
+           │
+           ▼
+     Retry Execution
+           │
+           ▼
+    Final Test Failure
+           │
+           ▼
+      Custom Fixture
+           │
+           ▼
+      AIAnalyzer.ts
+           │
+           ▼
+       Ollama API
+           │
+           ▼
+       Qwen 2.5:3B
+           │
+           ▼
+     Failure Analysis
+           │
+           ▼
+   Playwright Attachment
+```
+
+### AI analysis includes
+
+- Probable root cause
+- Reason for failure
+- Suggested investigation
+- Recommended fix
+
+### AI implementation features
+
+- Local LLM integration
+- Ollama REST API communication
+- Qwen 2.5:3B model
+- Structured prompts
+- Low-temperature response generation
+- Configurable request timeout
+- Graceful error handling
+- Analysis attached to test reports
+- Analysis triggered after the final failed attempt for retry-enabled tests
+
+### Important design principle
+
+**AI assists debugging but does not determine the test result.**
+
+- A failed test remains failed.
+- A passed test does not require AI failure analysis.
+- AI service failures should not replace the original test failure.
+- Normal test execution should not depend on AI availability.
+- Local AI integration avoids requiring an external cloud AI service.
+
+### AI configuration
+
+| Parameter | Value |
+|---|---|
+| Model | qwen2.5:3b |
+| Temperature | 0.2 |
+| Maximum predicted tokens | 250 |
+| Request timeout | 60 seconds |
+| Streaming | Disabled |
+| Default execution | Local Ollama |
+
+---
+
+## 8. Playwright Configuration
+
+The framework uses centralized configuration through `playwright.config.ts`.
+
+| Configuration | Implementation |
+|---|---|
+| Test framework | Playwright Test |
+| Language | TypeScript |
+| Browser | Chromium |
+| Device profile | Desktop Chrome |
+| Base URL | https://automationexercise.com |
+| Test timeout | 90 seconds |
+| Default retries | 2 |
+| Parallel execution support | Enabled |
+| Reporter | HTML |
+| Failure trace | Retained |
+| Failure screenshot | Captured |
+| Failure video | Retained |
+
+Individual test suites can override retry behavior when required, such as the account CRUD scenario.
+
+### Retry mechanism
+
+With `retries: 2`, a test can execute a maximum of three times:
+
+```text
+Attempt 1: Initial execution
+Attempt 2: First retry
+Attempt 3: Final retry
+```
+
+AI failure analysis is intended to execute after the final unsuccessful attempt rather than after every intermediate failure.
+
+---
+
+## 9. Installation and Setup
+
+### Prerequisites
+
+- Node.js
 - npm
 - Git
-- Docker Desktop (for Docker-based execution)
-- Ollama (only when running the local AI failure-analysis functionality)
+- VS Code or another code editor
+- Ollama (optional, for local AI analysis)
 
-## Installation
-
-Clone the repository:
+### Step 1: Clone the repository
 
 ```bash
 git clone https://github.com/AKSenthil01/playwright-ai-automation.git
 ```
 
-Navigate to the project directory:
+### Step 2: Navigate to the project
 
 ```bash
 cd playwright-ai-automation
 ```
 
-Install dependencies:
+### Step 3: Install dependencies
 
 ```bash
 npm ci
 ```
 
-Install Playwright Chromium:
+### Step 4: Install the Chromium browser
 
 ```bash
 npx playwright install chromium
 ```
 
-## Running Tests
+---
 
-Run UI tests:
+## 10. Test Execution
+
+### Run UI tests
 
 ```bash
 npm run test:ui
 ```
 
-Run API tests:
+### Run API tests
 
 ```bash
 npm run test:api
 ```
 
-Run the regular CI test suite:
+### Run CI test suite locally
 
 ```bash
 npm run test:ci
 ```
 
-## Test Reporting and Debugging
+### Run tests in headed mode
 
-The framework is configured to generate Playwright HTML reports.
+```bash
+npx playwright test --headed
+```
 
-To view the report:
+### Run tests using Playwright UI mode
+
+```bash
+npx playwright test --ui
+```
+
+### Run a specific test file
+
+```bash
+npx playwright test tests/ui/product-search.spec.ts
+```
+
+### Run tests with a single worker
+
+```bash
+npx playwright test --workers=1
+```
+
+Using a single worker helps reduce interference between tests that interact with a shared external application.
+
+---
+
+## 11. Ollama Setup
+
+Ollama is optional for normal UI and API automation and is required for local AI-assisted failure analysis.
+
+### Step 1: Install Ollama
+
+Download and install Ollama from:
+
+https://ollama.com/
+
+### Step 2: Pull the AI model
+
+```bash
+ollama pull qwen2.5:3b
+```
+
+### Step 3: Start the Ollama service
+
+```bash
+ollama serve
+```
+
+The default Ollama API endpoint is:
+
+```text
+http://localhost:11434/api/generate
+```
+
+### Step 4: Verify the installed model
+
+```bash
+ollama list
+```
+
+The framework can communicate with the local Ollama service to request structured failure analysis.
+
+---
+
+## 12. Test Reports and Debugging
+
+Playwright generates an interactive HTML report containing test execution details.
+
+### Open the HTML report
 
 ```bash
 npx playwright show-report
 ```
 
-For debugging failed tests, Playwright trace files can be inspected using:
+### Debugging artifacts
+
+| Artifact | Purpose |
+|---|---|
+| HTML report | Execution summary and test details |
+| Screenshot | Visual state at failure |
+| Trace | Detailed execution investigation |
+| Video | Recorded browser interaction |
+| AI analysis attachment | Suggested failure investigation |
+
+### Trace Viewer
+
+Playwright Trace Viewer helps investigate:
+
+- Failed actions
+- Locator issues
+- DOM snapshots
+- Action execution timeline
+- Network activity
+- Browser console information
+- Assertion failures
+
+To open a trace file:
 
 ```bash
-npx playwright show-trace <trace-file-path>
+npx playwright show-trace path/to/trace.zip
 ```
 
-Screenshots, videos, and traces are retained according to the project configuration.
+Replace the path with the actual generated trace file.
 
-## AI Failure Analysis Setup
+---
 
-The AI failure-analysis functionality uses a locally running Ollama service.
+## 13. GitHub Actions – CI/CD Integration
 
-Default configuration:
+The framework is integrated with GitHub Actions to support automated test execution.
 
-- Endpoint: `http://localhost:11434/api/generate`
-- Model: `qwen2.5:3b`
+### Workflow triggers
 
-The AI integration is intended for local failure-analysis demonstrations and is not required for the regular CI test suite.
+- Push to the `main` branch
+- Pull request targeting the `main` branch
 
-## CI/CD Workflow
+### CI execution flow
 
-GitHub Actions is configured to:
+```text
+Code Push / Pull Request
+           │
+           ▼
+   GitHub Actions Trigger
+           │
+           ▼
+   Temporary Ubuntu Runner
+           │
+           ▼
+    Repository Checkout
+           │
+           ▼
+       Node.js Setup
+           │
+           ▼
+    Dependency Installation
+           │
+           ▼
+    Chromium Installation
+           │
+           ▼
+     Playwright Execution
+           │
+           ▼
+   Test Reports and Artifacts
+```
 
-1. Trigger on pushes and pull requests to the main branch.
-2. Check out the repository.
-3. Set up Node.js.
-4. Install npm dependencies.
-5. Install Playwright Chromium and required dependencies.
-6. Execute the regular UI and API test suite.
-7. Upload test reports and test-result artifacts.
+### CI implementation
 
-## Sample Test Execution
+- Temporary Ubuntu runner
+- Node.js 24 setup
+- Dependency installation using `npm ci`
+- Chromium installation with required dependencies
+- Automated CI test execution
+- HTML report and test-result artifact upload
+- Artifact retention for 14 days
 
-Latest verified local regular test execution:
+The CI command excludes designated AI analysis and demo tests so that normal automated execution does not depend on a locally installed Ollama service.
 
-- UI tests: 5 passed
-- API tests: 5 passed
-- Total: 10 passed
+After execution, the temporary runner is removed, while uploaded artifacts remain available according to the configured retention period.
 
-*This result represents a local execution, not a claim of a successful GitHub Actions run.*
+---
 
-## Learning and Demonstration Objectives
+## 14. Test Execution Results
 
-This project demonstrates practical knowledge of:
+The following results were observed during local execution of the regular UI and API test suites.
 
+| Test suite | Result |
+|---|---:|
+| UI tests | 5 passed |
+| API tests | 5 passed |
+| Total | 10 passed |
+| Failed | 0 |
+
+These results represent a local execution snapshot and do not imply that every optional AI demo or every future CI execution has passed.
+
+---
+
+## 15. Framework Highlights
+
+- UI and API automation in a single framework
 - Playwright with TypeScript
-- UI and API automation
 - Page Object Model
+- Reusable page classes
 - Custom fixtures
-- API CRUD operations
-- Test data management and cleanup
-- Retry mechanisms
-- Debugging and reporting
-- Docker and Docker Compose
-- GitHub Actions CI/CD
-- AI-assisted test failure analysis
+- REST API automation
+- CRUD operations
+- Positive and negative testing
+- Dynamic test data
+- Cleanup and exception handling
+- Retry mechanism
+- AI-assisted failure investigation
+- Local LLM integration
+- HTML reports
+- Trace, screenshot, and video artifacts
+- GitHub Actions CI/CD integration
 
-## Author
+---
 
-**A K Senthil Kumar**
+## 16. Future Enhancements
 
-Senior QA Engineer | Playwright | TypeScript | UI/API Automation | Embedded Systems
+- Docker-based execution
+- Cross-browser testing
+- Environment-based configuration
+- Enhanced test data management
+- Authentication and storage state management
+- Additional reusable API utilities
+- Remote AI service integration for CI
+- Expanded reporting
+- Additional end-to-end scenarios
 
-- GitHub: [AKSenthil01](https://github.com/AKSenthil01)
+---
+
+## 17. Application Under Test
+
+**Website:** https://automationexercise.com/
+
+Automation Exercise is used as a practice application for demonstrating UI automation, API validation, test framework design, and CI/CD integration.
+
+---
+
+## 18. Author
+
+**Senthil Kumar**
+
+QA Automation Engineer | Playwright | TypeScript | API Testing | AI-Assisted Test Automation
+
+**GitHub Repository:**  
+https://github.com/AKSenthil01/playwright-ai-automation
