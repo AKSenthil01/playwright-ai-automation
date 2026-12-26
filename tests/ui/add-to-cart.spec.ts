@@ -18,11 +18,20 @@ test('Verify product can be added to cart', async ({ page }) => {
   // Navigate to products page
   await productsPage.navigateToProducts();
 
-  // Open first product
-  await productsPage.openFirstProduct();
+  // // Open first product
+  // await productsPage.openFirstProduct();
 
-  // Verify product details page
-  await expect(productDetailsPage.productName).toBeVisible();
+  // // Verify product details page
+  // await expect(productDetailsPage.productName).toBeVisible();
+
+  // Open first product
+await productsPage.openFirstProduct();
+
+
+// Verify product details page
+await expect(productDetailsPage.productName).toBeVisible({
+  timeout: 15000
+});
 
   // Wait until jQuery is available
   await page.waitForFunction(

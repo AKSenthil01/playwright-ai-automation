@@ -23,7 +23,10 @@ export const test = base.extend<{
 
       await use();
 
-      if (testInfo.status !== testInfo.expectedStatus) {
+      if (
+        testInfo.status !== testInfo.expectedStatus &&
+        testInfo.retry === testInfo.project.retries
+      ) {
 
         // Do not invoke local Ollama inside GitHub Actions.
         if (process.env.CI) {
@@ -34,21 +37,26 @@ export const test = base.extend<{
         }
 
         const errorMessage =
-          testInfo.error?.message ?? 'No error details available';
+  testInfo.error?.message ?? 'No error details available';
 
-        console.log('\nGenerating AI failure analysis...');
+try {
+  console.log('\nGenerating AI failure analysis...');
 
-        const analysis = await AIAnalyzer.analyzeFailure(
-          testInfo.title,
-          errorMessage
-        );
+  const analysis = await AIAnalyzer.analyzeFailure(
+    testInfo.title,
+    errorMessage
+  );
 
-        await testInfo.attach('AI Failure Analysis', {
-          body: Buffer.from(analysis, 'utf-8'),
-          contentType: 'text/plain'
-        });
+  await testInfo.attach('AI Failure Analysis', {
+    body: Buffer.from(analysis, 'utf-8'),
+    contentType: 'text/plain'
+  });
 
-        console.log('AI failure analysis attached to test report.');
+  console.log('AI failure analysis attached to test report.');
+
+} catch (error) {
+  console.error('AI failure analysis failed:', error);
+}
       }
     },
     { auto: true }

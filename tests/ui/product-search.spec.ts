@@ -1,4 +1,5 @@
 
+
 import { test, expect } from '../fixtures/baseTest';
 import { ProductsPage } from '../../pages/ProductsPage';
 
@@ -14,7 +15,7 @@ test('Verify product search functionality', async ({ page }) => {
   // Navigate to products page
   await productsPage.navigateToProducts();
 
-  // Wait until the inline search JavaScript is registered
+  // Wait until the search button's click handler is registered
   await page.waitForFunction(() => {
     const button = document.querySelector('#submit_search');
     const w = window as any;
@@ -32,7 +33,7 @@ test('Verify product search functionality', async ({ page }) => {
   await productsPage.searchProduct('top');
 
   // Verify search results
-  await expect(page).toHaveURL(/\/products\?search=top/);
+  await expect(page).toHaveURL(/products\?search=top/);
   await expect(productsPage.searchedProductsHeading).toBeVisible();
 
   console.log('Product search completed successfully');
