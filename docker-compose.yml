@@ -21,11 +21,12 @@ services:
     image: playwright-ai-automation:1.0
     container_name: playwright-tests
     environment:
-      - OLLAMA_URL=http://ollama:11434/api/generate
+      OLLAMA_URL: "http://ollama:11434/api/generate"
+      CI: "false"
     depends_on:
       ollama:
         condition: service_healthy
-    command: ["npx", "playwright", "test", "tests/api/ai-analyzer.spec.ts", "--workers=1", "--reporter=list"]
+    command: ["npx", "playwright", "test", "tests/learning-examples/retry-ai-demo.spec.ts", "--workers=1"]
 
 volumes:
   ollama_data:

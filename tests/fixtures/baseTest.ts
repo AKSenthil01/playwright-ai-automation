@@ -29,7 +29,7 @@ export const test = base.extend<{
       ) {
 
         // Do not invoke local Ollama inside GitHub Actions.
-        if (process.env.CI) {
+        if (process.env.CI === 'true') {
           console.log(
             'Skipping local Ollama failure analysis in CI environment.'
           );
